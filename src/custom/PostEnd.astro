@@ -4,8 +4,14 @@
 // here; use `post` to skip some posts. This file is yours: AstroPaper
 // never changes it after release.
 import type { CollectionEntry } from "astro:content";
+import { getPostSlug } from "@/utils/getPostPaths";
+import PostVotes from "./PostVotes.astro";
 
 type Props = {
   post: CollectionEntry<"posts">;
 };
+
+const { post } = Astro.props;
 ---
+
+<PostVotes slug={getPostSlug(post.id, post.filePath).replace(/^\//, "")} />

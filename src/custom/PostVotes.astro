@@ -1,0 +1,121 @@
+---
+// Plus/minus votes for a post, backed by the Worker in worker/index.ts
+// (/api/votes/<slug>). The block stays hidden until the counts load, so it
+// doesn't appear under `astro dev` (no Worker) or when the API is unreachable.
+type Props = {
+  slug: string;
+};
+
+const { slug } = Astro.props;
+
+const buttonClass = [
+  "border-border inline-flex min-w-16 items-center justify-center gap-2 rounded border px-3 py-1 font-medium transition-colors",
+  "not-aria-pressed:hover:border-accent not-aria-pressed:hover:text-accent",
+  "aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground",
+  "group-aria-busy:cursor-wait group-aria-busy:opacity-60",
+];
+---
+
+<div
+  class="post-votes group mt-8 flex flex-wrap items-center gap-3"
+  data-slug={slug}
+  hidden
+>
+  <span class="italic">Did you like this post?</span>
+  <div class="flex gap-2" role="group" aria-label="Vote on this post">
+    <button
+      type="button"
+      class:list={buttonClass}
+      data-vote="1"
+      aria-pressed="false"
+      title="Vote up"
+    >
+      <span aria-hidden="true">+</span>
+      <span data-count>0</span>
+    </button>
+    <button
+      type="button"
+      class:list={buttonClass}
+      data-vote="-1"
+      aria-pressed="false"
+      title="Vote down"
+    >
+      <span aria-hidden="true">−</span>
+      <span data-count>0</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  type Vote = -1 | 0 | 1;
+  type Tally = { up: number; down: number; mine: Vote };
+
+  function render(root: HTMLElement, tally: Tally) {
+    for (const button of root.querySelectorAll<HTMLButtonElement>(
+      "button[data-vote]"
+    )) {
+      const value = Number(button.dataset.vote);
+      const count = value === 1 ? tally.up : tally.down;
+      const action = value === 1 ? "Vote up" : "Vote down";
+      button.setAttribute("aria-pressed", String(tally.mine === value));
+      button.setAttribute(
+        "aria-label",
+        `${action} (${count} ${count === 1 ? "vote" : "votes"})`
+      );
+      const counter = button.querySelector("[data-count]");
+      if (counter) counter.textContent = String(count);
+    }
+    root.hidden = false;
+  }
+
+  async function initVotes() {
+    const root = document.querySelector<HTMLElement>(".post-votes");
+    const slug = root?.dataset.slug;
+    if (!root || !slug) return;
+
+    const endpoint = `/api/votes/${slug}`;
+    let tally: Tally;
+    try {
+      const res = await fetch(endpoint);
+      if (!res.ok) return;
+      tally = await res.json();
+    } catch {
+      return;
+    }
+    render(root, tally);
+
+    // Track the pending request with aria-busy instead of disabling the
+    // buttons, so keyboard focus stays on the button that was pressed.
+    let pending = false;
+    for (const button of root.querySelectorAll<HTMLButtonElement>(
+      "button[data-vote]"
+    )) {
+      button.addEventListener("click", async () => {
+        if (pending) return;
+        pending = true;
+        root.setAttribute("aria-busy", "true");
+
+        const clicked = Number(button.dataset.vote) as Vote;
+        const vote: Vote = tally.mine === clicked ? 0 : clicked;
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ vote }),
+          });
+          if (res.ok) {
+            tally = await res.json();
+            render(root, tally);
+          }
+        } catch {
+          // Network error: keep showing the last known counts.
+        } finally {
+          pending = false;
+          root.removeAttribute("aria-busy");
+        }
+      });
+    }
+  }
+
+  document.addEventListener("astro:page-load", initVotes);
+</script>

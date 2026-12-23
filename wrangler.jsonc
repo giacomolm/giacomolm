@@ -1,8 +1,20 @@
 {
   "name": "giacomolm-blog",
   "compatibility_date": "2026-12-23",
+  // Only /api/* runs the Worker (post votes); every other request is served
+  // straight from the static build in ./dist.
+  "main": "./worker/index.ts",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "blog",
+      "database_id": "0e923a47-54cc-4a40-9366-859ee081ec6f",
+      "migrations_dir": "./worker/migrations"
+    }
+  ]
 }
-

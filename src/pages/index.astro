@@ -37,7 +37,7 @@ const homePath = getRelativeLocaleUrl(locale, "");
   >
     {
       latestPost && LatestPostContent && (
-        <article class="prose max-w-none pt-8 pb-6">
+        <article class="app-prose text-foreground max-w-none pt-8 pb-6">
           <h1 class="mb-2 text-3xl font-bold sm:text-4xl">
             <a href={`/posts/${latestPost.id}/`} class="hover:underline">
               {latestPost.data.title}

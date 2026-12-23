@@ -137,7 +137,13 @@ const isActive = (path: string) => {
         }
         {
           features.lightAndDarkMode && (
-            <li class="col-span-1 flex items-center justify-center">
+            <li
+              class:list={[
+                "flex items-center justify-center",
+                // Share the row with search when it's enabled, otherwise center across both columns
+                features.search !== false ? "col-span-1" : "col-span-2",
+              ]}
+            >
               <button
                 id="theme-btn"
                 class="focus-outline hover:[&>svg]:stroke-accent relative size-12 p-4 sm:size-8"
