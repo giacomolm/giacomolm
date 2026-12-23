@@ -21,6 +21,7 @@ import {
   rehypeInlineToc,
 } from "./src/utils/rehypeInlineToc";
 import config from "./astro-paper.config";
+import mermaid from "astro-mermaid";
 
 export default defineConfig({
   site: config.site.url,
@@ -31,6 +32,7 @@ export default defineConfig({
         config.features?.showArchives !== false || !/\/archives\/?$/.test(page),
     }),
     inlineTocDeprecation(),
+    mermaid({ autoTheme: true }),
   ],
   i18n: {
     locales: ["en"],
