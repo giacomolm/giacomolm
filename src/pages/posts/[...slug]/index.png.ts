@@ -6,7 +6,7 @@ import sharp from "sharp";
 import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
 import { getPostSlug } from "@/utils/getPostPaths";
 import { postFilter } from "@/utils/postFilter";
-import { getProfilePhotoDataUri, profilePhotoNode } from "@/utils/profilePhoto";
+import { getLogoDataUri, logoNode } from "@/utils/ogLogo";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -37,14 +37,14 @@ export const GET: APIRoute = async ({ props, url }) => {
     throw new Error("Cannot find the font path.");
   }
 
-  const [regularData, boldData, photo] = await Promise.all([
+  const [regularData, boldData, logo] = await Promise.all([
     fetch(experimental_getFontFileURL(regularFontPath, url)).then(res =>
       res.arrayBuffer()
     ),
     fetch(experimental_getFontFileURL(boldFontPath, url)).then(res =>
       res.arrayBuffer()
     ),
-    getProfilePhotoDataUri(),
+    getLogoDataUri(),
   ]);
 
   const svg = await satori(
@@ -133,7 +133,7 @@ export const GET: APIRoute = async ({ props, url }) => {
                               children: props.data.title,
                             },
                           },
-                          profilePhotoNode(photo, 260),
+                          logoNode(logo, 260),
                         ],
                       },
                     },
