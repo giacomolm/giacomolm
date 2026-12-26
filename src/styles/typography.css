@@ -116,6 +116,14 @@
     pre {
       @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
     }
+
+    /* Mermaid diagrams render client-side into <pre class="mermaid">.
+       astro-mermaid injects its own styles at runtime, but ClientRouter drops
+       them on navigation; without this the diagram falls back to the dark
+       code-block background and its arrows disappear in light mode. */
+    pre.mermaid {
+      @apply bg-foreground/[0.02] text-foreground flex justify-center rounded-lg;
+    }
   }
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
