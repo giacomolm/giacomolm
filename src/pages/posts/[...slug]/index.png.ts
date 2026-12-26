@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
 import { getPostSlug } from "@/utils/getPostPaths";
 import { postFilter } from "@/utils/postFilter";
+import { getProfilePhotoDataUri, profilePhotoNode } from "@/utils/profilePhoto";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -36,13 +37,14 @@ export const GET: APIRoute = async ({ props, url }) => {
     throw new Error("Cannot find the font path.");
   }
 
-  const [regularData, boldData] = await Promise.all([
+  const [regularData, boldData, photo] = await Promise.all([
     fetch(experimental_getFontFileURL(regularFontPath, url)).then(res =>
       res.arrayBuffer()
     ),
     fetch(experimental_getFontFileURL(boldFontPath, url)).then(res =>
       res.arrayBuffer()
     ),
+    getProfilePhotoDataUri(),
   ]);
 
   const svg = await satori(
@@ -107,16 +109,32 @@ export const GET: APIRoute = async ({ props, url }) => {
                   },
                   children: [
                     {
-                      type: "p",
+                      type: "div",
                       props: {
                         style: {
-                          fontSize: 72,
-                          fontWeight: "bold",
-                          margin: "17px 0 0",
-                          maxHeight: "80%",
-                          overflow: "hidden",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          height: "80%",
                         },
-                        children: props.data.title,
+                        children: [
+                          {
+                            type: "p",
+                            props: {
+                              style: {
+                                flex: 1,
+                                fontSize:
+                                  props.data.title.length > 60 ? 52 : 64,
+                                fontWeight: "bold",
+                                margin: "0 48px 0 0",
+                                maxHeight: "100%",
+                                overflow: "hidden",
+                              },
+                              children: props.data.title,
+                            },
+                          },
+                          profilePhotoNode(photo, 260),
+                        ],
                       },
                     },
                     {
@@ -152,7 +170,7 @@ export const GET: APIRoute = async ({ props, url }) => {
                             type: "span",
                             props: {
                               style: { overflow: "hidden", fontWeight: "bold" },
-                              children: config.site.title,
+                              children: new URL(config.site.url).hostname,
                             },
                           },
                         ],

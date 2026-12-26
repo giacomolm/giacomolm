@@ -1,7 +1,7 @@
 ---
-title: Knowing how to ask
+title: The power of knowing how to ask
 author: Giacomo
-pubDatetime: 2026-12-23T12:15:00Z
+pubDatetime: 2026-12-26T14:29:00Z
 featured: false
 draft: false
 tags:

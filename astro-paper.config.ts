@@ -7,7 +7,8 @@ export default defineAstroPaperConfig({
     description: "It is the right time to discuss working ideas",
     author: "Giacomo Lamonaco",
     profile: "https://giacomolm.com/",
-    ogImage: "default-og.jpg",
+    // No static image in public/: pages without their own image share the
+    // generated /og.png card (profile photo, title and description).
     lang: "en",
     timezone: "Europe/Rome",
     dir: "ltr",

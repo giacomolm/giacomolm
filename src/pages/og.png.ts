@@ -3,6 +3,7 @@ import satori from "satori";
 import sharp from "sharp";
 import { fontData, experimental_getFontFileURL } from "astro:assets";
 import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
+import { getProfilePhotoDataUri, profilePhotoNode } from "@/utils/profilePhoto";
 import config from "@/config";
 
 export const GET: APIRoute = async context => {
@@ -14,13 +15,14 @@ export const GET: APIRoute = async context => {
     throw new Error("Cannot find the font path.");
   }
 
-  const [regularData, boldData] = await Promise.all([
+  const [regularData, boldData, photo] = await Promise.all([
     fetch(experimental_getFontFileURL(regularFontPath, context.url)).then(res =>
       res.arrayBuffer()
     ),
     fetch(experimental_getFontFileURL(boldFontPath, context.url)).then(res =>
       res.arrayBuffer()
     ),
+    getProfilePhotoDataUri(),
   ]);
 
   const svg = await satori(
@@ -78,13 +80,13 @@ export const GET: APIRoute = async context => {
                 props: {
                   style: {
                     display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
+                    alignItems: "center",
                     margin: "20px",
                     width: "90%",
                     height: "90%",
                   },
                   children: [
+                    profilePhotoNode(photo, 320),
                     {
                       type: "div",
                       props: {
@@ -92,11 +94,10 @@ export const GET: APIRoute = async context => {
                           display: "flex",
                           flexDirection: "column",
                           justifyContent: "center",
-                          alignItems: "center",
-                          height: "90%",
-                          maxHeight: "90%",
+                          flex: 1,
+                          height: "100%",
+                          marginLeft: "56px",
                           overflow: "hidden",
-                          textAlign: "center",
                         },
                         children: [
                           {
@@ -105,8 +106,7 @@ export const GET: APIRoute = async context => {
                               style: {
                                 fontSize: 72,
                                 fontWeight: "bold",
-                                margin: "0 0 31px",
-                                width: "100%",
+                                margin: "0 0 24px",
                               },
                               children: config.site.title,
                             },
@@ -114,30 +114,26 @@ export const GET: APIRoute = async context => {
                           {
                             type: "p",
                             props: {
-                              style: { fontSize: 28, margin: 0, width: "100%" },
+                              style: { fontSize: 30, margin: 0 },
                               children: config.site.description,
                             },
                           },
-                        ],
-                      },
-                    },
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          display: "flex",
-                          justifyContent: "flex-end",
-                          width: "100%",
-                          marginBottom: "8px",
-                          fontSize: 28,
-                        },
-                        children: {
-                          type: "span",
-                          props: {
-                            style: { overflow: "hidden", fontWeight: "bold" },
-                            children: new URL(config.site.url).hostname,
+                          {
+                            type: "p",
+                            props: {
+                              style: {
+                                fontSize: 28,
+                                fontWeight: "bold",
+                                margin: "48px 0 0",
+                              },
+                              children: [
+                                config.site.author,
+                                " · ",
+                                new URL(config.site.url).hostname,
+                              ].join(""),
+                            },
                           },
-                        },
+                        ],
                       },
                     },
                   ],

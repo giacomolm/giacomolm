@@ -1,5 +1,7 @@
 ---
 import { getEntry, render } from "astro:content";
+import { Image } from "astro:assets";
+import profilePhoto from "@/assets/images/giacomo-lamonaco.jpg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
@@ -16,10 +18,14 @@ if (!about) {
 }
 
 const { Content } = await render(about);
+
+// The page heading may be left empty on purpose; the <title> and share
+// previews still need a name.
+const metaTitle = `${about.data.title || "About"} | ${config.site.title}`;
 ---
 
 <Layout
-  title={`${about.data.title} | ${config.site.title}`}
+  title={metaTitle}
   description={about.data.description}
   ogImage={about.data.ogImage}
   canonicalURL={about.data.canonicalURL}
@@ -29,7 +35,22 @@ const { Content } = await render(about);
   <Breadcrumb />
 
   <Main pageTitle={about.data.title} class="app-prose">
-    <Content />
+    <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+      <div class="not-prose shrink-0">
+        <Image
+          src={profilePhoto}
+          alt={config.site.author}
+          width={176}
+          height={176}
+          densities={[1, 2]}
+          loading="eager"
+          class="size-44 rounded-full object-cover"
+        />
+      </div>
+      <div class="[&>:first-child]:mt-0">
+        <Content />
+      </div>
+    </div>
   </Main>
 
   <Footer />
