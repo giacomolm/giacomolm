@@ -3,4 +3,4 @@ title: ""
 description: "A bit about me and this blog."
 ---
 
-A not really opinionated average software developer
+My name is Giacomo Lamonaco and I am a not strongly opinionated average software developer.
