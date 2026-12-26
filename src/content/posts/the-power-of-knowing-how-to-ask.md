@@ -24,7 +24,7 @@ Here's the setup I have in mind:
 flowchart LR
     subgraph M["My machine: the harness hosts the conversation"]
         direction TB
-        H(["Me<br/>in control"])
+        H(["Me<br/>sets the intent<br/>can step in"])
         T[("Conversation<br/>all three see it")]
         L["Local model<br/>the open friend"]
     end
@@ -33,12 +33,11 @@ flowchart LR
     end
     H <--> T
     L <--> T
-    T -->|"only what I approve"| R
-    R -->|"answer"| T
+    T <--> R
     style M fill:transparent,stroke:#888,stroke-dasharray:4 4
     style K fill:transparent,stroke:#888,stroke-dasharray:4 4
 ```
 
-The three of us share one conversation, hosted by a harness on my machine: the software around a model that gives it tools and enforces the rules. Every message from any of us lands in that conversation, so the two models never talk behind my back. The local model is the open friend. It asks me what I mean instead of guessing, and helps me turn it into a question. The frontier model is the smarter friend. Nothing is sent to it unless I write it or approve it, and its answers come back in full for both of us to read. When an answer is unclear or incomplete, the local model proposes the next question, and I decide whether to ask it.
+The three of us share one conversation, hosted by a harness on my machine: the software around a model that gives it tools and enforces the rules. Every message from any of us lands in that conversation, so the two models never talk behind my back. The local model is the open friend. It asks me what I mean instead of guessing, and helps me turn it into a question. The frontier model is the smarter friend. Either of us can put a question to it, and its answers come back in full for both of us to read. I don't approve each message: I follow everything as it happens and can step in at any moment, as I would with two friends. When an answer is unclear or incomplete, the local model asks the next question, or I do.
 
-I call this setup **3-Way Conversation**: three participants in one conversation, where everyone hears everything and I decide what gets asked.
+I call this setup **3-Way Conversation**: three participants in one conversation, where everyone hears everything and anyone can speak.
